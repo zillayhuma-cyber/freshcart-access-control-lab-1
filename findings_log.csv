@@ -1,0 +1,8 @@
+Test ID,Test Name,Method,Request URL,User,Expected Status,Actual Status,Data Returned,Result
+T2-01,Cashier to Staff,GET,/staff,cashier,403,403,No,PASS
+T2-02,Cashier to Orders,GET,/orders,cashier,200,200,Yes,PASS
+T2-03,Cashier to Update Order Status,POST,/orders/1/status,cashier,403,403,No,PASS
+T2-04,Manager to Staff List,GET,/staff,manager,200,200,Yes,PASS
+T2-05,Manager to Update Order Status,POST,/orders/1/status,manager,200,200,Yes,PASS 
+T2-06,Anonymous to Orders,GET,/orders,anonymous,302,302,No,PASS
+F-03,Session Invalidation After Logout,POST,/logout,manager,302,302,No,PASS

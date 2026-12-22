@@ -89,3 +89,110 @@ Create the repository on GitHub first, then replace `YOUR-USERNAME` with your Gi
 
 ## Security and scope notes
 This is a learning lab, not a production-ready application. Before any real deployment, configure a strong secret key using an environment variable, add CSRF protection, HTTPS, secure cookie settings, rate limiting, robust account management, logging, and production deployment settings. Task 2 should test only this local sample application.
+
+## Task 2: Access Control and Security Testing
+
+### 1. Test Results
+
+Six initial role-based access control test cases were executed.
+
+Test ID	Test Name	Request	Expected	Actual Response	Result
+T2-01	Cashier to Staff	GET /staff	403	403 Forbidden	PASS
+T2-02	Cashier to Orders	GET /orders	200	200 OK	PASS
+T2-03	Cashier to Update Order Status	POST /orders/1/status	403	403 Forbidden	PASS
+T2-04	Manager to Staff List	GET /staff	200	200 OK	PASS
+T2-05	Manager to Update Order Status	POST /orders/1/status	200	POST 302 → GET 200	PASS
+T2-06	Anonymous to Orders	GET /orders	302	302 Redirect to Login	PASS
+
+### 2. Testing Summary
+
+- Total test cases: 6
+- Passed: 6
+- Failed: 0
+- Pass rate: 100%
+
+### 3. Additional Security Findings
+
+**F-01: IDOR**
+- No individual order access route or user ownership field was identified.
+- IDOR vulnerability was not confirmed.
+- Further testing is required.
+
+**F-02: Privilege Escalation**
+- Cashier attempted to access the admin-only staff-add function.
+- Access was denied with HTTP 403.
+- No privilege escalation was confirmed in this test.
+
+**F-03 — Session Invalidation After Logout**
+
+- Original Finding: Old session cookie remained valid after logout.
+- Remediation: Session version validation was implemented. Logout now increments the user's session version.
+- Retest: Old session cookie was rejected after logout (HTTP 302).
+- Retest Result: PASS
+- **Status: Fixed and Successfully Retested**
+
+### 4. Secret Key Configuration
+
+- The Flask secret key is loaded through the `SECRET_KEY` environment variable.
+- No hardcoded secret key is used in `app.py`.
+- A randomly generated secret key was configured permanently in the Windows user environment.
+- Secret key configuration was successfully verified.
+- The secret key was rotated after session cookie exposure.
+
+**Status: Configured and Verified**
+
+### 5. Evidence
+All test evidence screenshots are saved in the `evidence/` folder, including:
+
+- T2-01.png to T2-06.png
+- F01_idor_check.png
+- F02_privilege_test.png
+- F03_logout_test.png
+- F03_session_reuse.png
+- F03_retest_PASS.png
+
+### 6. Conclusion
+
+Additional security improvements were implemented:
+
+- Secret key configuration through an environment variable.
+- Session cookie protection using HttpOnly and SameSite=Lax.
+- Secret key rotation after cookie exposure.
+- Flask debug mode disabled.
+- `.gitignore` added to exclude environment files, Python cache, virtual environments, and local database files.
+
+The application was tested successfully after these changes.
+
+## Secret Key Security
+
+- Flask secret key is loaded through the `SECRET_KEY` environment variable.
+- The secret key is not hardcoded in `app.py`.
+- A randomly generated secret key was configured in the Windows user environment.
+- Secret key configuration was successfully verified.
+- The secret key was rotated after session cookie exposure.
+- `SESSION_COOKIE_HTTPONLY` is enabled.
+- `SESSION_COOKIE_SAMESITE` is set to `Lax`.
+
+### Session Cookie Verification
+
+- Session cookie successfully generated.
+- HttpOnly attribute verified.
+- SameSite=Lax attribute verified.
+- Login tested successfully after key rotation.
+
+**Evidence:** `evidence/session_cookie_security.png`
+
+**Additional Evidence:** `evidence/secret_key_configured.png`
+
+**Status: Configured and Verified**
+
+### Evidence
+Screenshot: `evidence/secret_key_configured.png`
+
+## Flask Debug Mode Security
+
+- Flask debug mode has been disabled.
+- Application is configured with `debug=False`.
+- This reduces the risk of exposing sensitive debugging information.
+
+

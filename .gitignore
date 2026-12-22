@@ -1,0 +1,14 @@
+# Environment secrets
+.env
+*.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+
+# Local database
+freshcart.db
