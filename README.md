@@ -1,3 +1,72 @@
+# FreshCart Grocers — Task 3: Access Control Fixes and Automated Testing
+
+## Project Overview
+This project fixes access-control weaknesses in a local Flask training application and verifies the security controls using automated Pytest tests. All records are generated sample data.
+
+## 1. Security Fixes
+- Added `login_required()` to verify authenticated sessions and session versions.
+- Added `roles_required()` to verify user roles against the database.
+- Added `owner_id` to orders to enforce cashier order ownership.
+- Cashiers can view only their assigned orders.
+- Admins and managers can view and update all orders.
+- Restricted staff access to admin and manager roles.
+- Restricted staff creation to administrators.
+- Invalidated previous sessions after logout using session version validation.
+
+## 2. Automated Access Control Tests
+
+The test suite is in `test_access_control.py` and contains seven automated tests:
+
+| Test Case | Description | Expected Result |
+|---|---|---|
+| TC-01 | Anonymous access to orders | Denied |
+| TC-02 | Cashier access to staff | Denied |
+| TC-03 | Manager access to staff | Allowed |
+| TC-04 | Cashier views own orders only | Allowed |
+| TC-05 | Cashier updates order status | Denied |
+| TC-06 | Manager updates order status | Allowed |
+| TC-07 | Reuse old session after logout | Denied |
+
+## 3. How to Run the Tests
+
+Install the dependencies:
+
+```powershell
+py -3.13 -m pip install -r requirements.txt
+```
+
+Run the automated tests:
+
+```powershell
+py -3.13 -m pytest -v
+```
+
+## 4. Latest Test Results
+
+```text
+collected 7 items
+
+test_access_control.py::test_anonymous_cannot_access_orders PASSED
+test_access_control.py::test_cashier_cannot_access_staff PASSED
+test_access_control.py::test_manager_can_access_staff PASSED
+test_access_control.py::test_cashier_can_access_own_orders_only PASSED
+test_access_control.py::test_cashier_cannot_update_order PASSED
+test_access_control.py::test_manager_can_update_order PASSED
+test_access_control.py::test_old_session_invalid_after_logout PASSED
+
+7 passed in 8.06s
+```
+
+- Total tests: 7
+- Passed: 7
+- Failed: 0
+- Pass rate: 100%
+
+## 5. Conclusion
+
+The access-control fixes were verified through seven automated tests. The application enforces authentication, role-based permissions, cashier order ownership, and session invalidation after logout.
+
+
 # FreshCart Grocers — Staff Portal (Task 1)
 
 A local training application for an access-control review. **All staff and order records are generated sample data. Do not connect this lab to a real company system or use real personal data.**
@@ -228,7 +297,7 @@ Run automated tests using:
 
 `py -3.13 -m pytest -v`
 
-Latest test result: **7 passed in 9.80s.**
+Latest test result: **7 passed in 8.06s.**
 
 ### 5. Conclusion
 The access control improvements were tested successfully. Automated tests confirmed that anonymous users and unauthorized roles are restricted, cashiers can view only their assigned orders, and managers can access staff records and update order statuses.
