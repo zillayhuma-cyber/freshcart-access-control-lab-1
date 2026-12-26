@@ -107,6 +107,21 @@ def init_db():
                 ("Bread (sample)", 10, "Completed"),
             ]
         )
+    # Add owner_id to existing orders table
+    order_columns = [
+        row["name"]
+        for row in db.execute("PRAGMA table_info(orders)").fetchall()
+    ]
+
+    if "owner_id" not in order_columns:
+        db.execute(
+            "ALTER TABLE orders ADD COLUMN owner_id INTEGER REFERENCES users(id)"
+        )
+
+    # Assign existing sample orders to cashier
+    db.execute(
+        "UPDATE orders SET owner_id = 3 WHERE owner_id IS NULL"
+    )
 
     db.commit()
     db.close()
@@ -143,7 +158,19 @@ def roles_required(*allowed_roles):
         @wraps(view)
         @login_required
         def wrapped(*args, **kwargs):
-            if session.get("role") not in allowed_roles:
+
+            user_id = session.get("user_id")
+
+            user = get_db().execute(
+                "SELECT role FROM users WHERE id = ?",
+                (user_id,)
+            ).fetchone()
+
+            if user is None:
+                session.clear()
+                return redirect(url_for("login"))
+
+            if user["role"] not in allowed_roles:
                 return render_template("403.html"), 403
 
             return view(*args, **kwargs)
@@ -151,7 +178,6 @@ def roles_required(*allowed_roles):
         return wrapped
 
     return decorator
-
 
 @app.route("/")
 def home():
@@ -223,37 +249,70 @@ def add_staff():
     return redirect(url_for("staff"))
 
 
+
 @app.route("/orders")
 @login_required
 def orders():
-    rows = get_db().execute(
-        "SELECT * FROM orders ORDER BY id"
-    ).fetchall()
+    user_id = session.get("user_id")
+
+    user = get_db().execute(
+        "SELECT role FROM users WHERE id = ?",
+        (user_id,)
+    ).fetchone()
+
+    if user is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    role = user["role"]
+
+    if role in ("admin", "manager"):
+        rows = get_db().execute(
+            "SELECT * FROM orders ORDER BY id"
+        ).fetchall()
+
+    elif role == "cashier":
+        rows = get_db().execute(
+            "SELECT * FROM orders WHERE owner_id = ? ORDER BY id",
+            (user_id,)
+        ).fetchall()
+
+    else:
+        return render_template("403.html"), 403
 
     return render_template("orders.html", orders=rows)
+
 
 
 @app.route("/orders/<int:order_id>/status", methods=["POST"])
 @roles_required("admin", "manager")
 def update_order(order_id):
+    db = get_db()
+
+    order = db.execute(
+        "SELECT * FROM orders WHERE id = ?",
+        (order_id,)
+    ).fetchone()
+
+    if order is None:
+        return "Order not found", 404
+
     status = request.form.get("status", "")
     allowed_statuses = {"Pending", "Processing", "Completed"}
 
     if status not in allowed_statuses:
         flash("Invalid order status.", "warning")
-    else:
-        result = get_db().execute(
-            "UPDATE orders SET status = ? WHERE id = ?",
-            (status, order_id)
-        )
-        get_db().commit()
+        return redirect(url_for("orders"))
 
-        if result.rowcount == 0:
-            return "Order not found", 404
+    db.execute(
+        "UPDATE orders SET status = ? WHERE id = ?",
+        (status, order_id)
+    )
+    db.commit()
 
-        flash("Order status updated.", "success")
-
+    flash("Order status updated.", "success")
     return redirect(url_for("orders"))
+
 
 
 @app.route("/logout", methods=["POST"])

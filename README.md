@@ -193,3 +193,42 @@ Screenshot: `evidence/secret_key_configured.png`
 - This reduces the risk of exposing sensitive debugging information.
 
 
+## Task 3: Access Control Fixes and Automated Testing
+
+### 1. Security Fixes
+- Added `owner_id` to the orders table to support order ownership checks.
+- Restricted cashier access to their own assigned orders.
+- Verified user roles against database records for protected staff operations.
+- Restricted order status updates to admin and manager roles.
+- Maintained session version validation to invalidate old sessions after logout.
+
+### 2. Automated Access Control Tests
+
+Automated tests were created using Python Pytest to verify access permissions.
+
+| Test Case | Description | Result |
+|---|---|---|
+| TC-01 | Anonymous access to orders | PASS |
+| TC-02 | Cashier access to staff | PASS |
+| TC-03 | Manager access to staff | PASS |
+| TC-04 | Cashier views own orders only | PASS |
+| TC-05 | Cashier cannot update order | PASS |
+| TC-06 | Manager updates order | PASS |
+| TC-07 | Reusing old session cookie after logout | PASS |
+
+### 3. Test Summary
+- Total automated tests: 7
+- Passed: 7
+- Failed: 0
+- Pass rate: 100%
+
+### 4. Test Execution
+
+Run automated tests using:
+
+`py -3.13 -m pytest -v`
+
+Latest test result: **7 passed in 9.80s.**
+
+### 5. Conclusion
+The access control improvements were tested successfully. Automated tests confirmed that anonymous users and unauthorized roles are restricted, cashiers can view only their assigned orders, and managers can access staff records and update order statuses.
