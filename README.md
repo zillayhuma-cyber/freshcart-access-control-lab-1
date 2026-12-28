@@ -301,3 +301,31 @@ Latest test result: **7 passed in 8.06s.**
 
 ### 5. Conclusion
 The access control improvements were tested successfully. Automated tests confirmed that anonymous users and unauthorized roles are restricted, cashiers can view only their assigned orders, and managers can access staff records and update order statuses.
+
+---
+
+## Task 4 — Security Report and Final Handover
+
+### Security Report
+
+The final access control security review report is available here:
+
+[SECURITY_REPORT.md](SECURITY_REPORT.md)
+
+The report covers the review scope, roles and permissions, security findings, implemented fixes, automated testing results, and remaining risks.
+
+### Automated Testing
+
+Run the automated tests using:
+
+```powershell
+py -3.13 -m pytest -v
+```
+
+Latest test result: **7 passed, 0 failed.**
+
+### Screen Recording
+
+A 2–3 minute screen recording demonstrating the fixed FreshCart portal and passing automated tests will be added here.
+
+**Recording link:** [Add recording link here]
