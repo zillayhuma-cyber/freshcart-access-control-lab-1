@@ -324,8 +324,8 @@ py -3.13 -m pytest -v
 
 Latest test result: **7 passed, 0 failed.**
 
-### Screen Recording
+## Task 4 – Screen Recording
 
-A 2–3 minute screen recording demonstrating the fixed FreshCart portal and passing automated tests will be added here.
+Final demonstration video:
 
-**Recording link:** [Add recording link here]
+[Watch FreshCart Task 4 Final Demonstration](https://github.com/zillayhuma-cyber/freshcart-access-control-lab-1/blob/main/FreshCart_Task4_Final_Demonstration.mp4.mp4)
